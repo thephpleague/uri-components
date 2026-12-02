@@ -522,6 +522,17 @@ final class URLSearchParamsTest extends TestCase
         self::assertSame($params.'', '*-._=c');
     }
 
+    public function testSerializeTilde(): void
+    {
+        $params = new URLSearchParams();
+        $params->append('a', 'b~c');
+        self::assertSame($params.'', 'a=b%7Ec');
+        $params->delete('a');
+        $params->append('a~b', 'c');
+        self::assertSame($params.'', 'a%7Eb=c');
+        self::assertSame('b~c', (new URLSearchParams('a=b%7Ec'))->get('a'));
+    }
+
     public function testSerializePercentage(): void
     {
         $params = new URLSearchParams();
