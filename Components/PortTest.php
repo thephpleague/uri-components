@@ -75,6 +75,23 @@ final class PortTest extends TestCase
         Port::new(-1);
     }
 
+    #[DataProvider('invalidPortStringProvider')]
+    public function testPortMustOnlyContainDigits(string $port): void
+    {
+        $this->expectException(SyntaxError::class);
+
+        Port::new($port);
+    }
+
+    public static function invalidPortStringProvider(): iterable
+    {
+        yield 'leading plus sign' => ['+80'];
+        yield 'negative zero' => ['-0'];
+        yield 'leading space' => [' 80'];
+        yield 'trailing space' => ['80 '];
+        yield 'sign after leading zeros' => ['00+1'];
+    }
+
     #[DataProvider('getURIProvider')]
     public function testCreateFromUri(UriInterface|Psr7UriInterface $uri, ?string $expected): void
     {

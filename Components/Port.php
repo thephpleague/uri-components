@@ -32,6 +32,7 @@ use function array_map;
 use function array_values;
 use function filter_var;
 use function ltrim;
+use function preg_match;
 
 use const FILTER_VALIDATE_INT;
 
@@ -91,6 +92,9 @@ final class Port extends Component implements PortInterface
         if (null === $port) {
             return null;
         }
+
+        // port = *DIGIT, FILTER_VALIDATE_INT would also accept a sign and surrounding whitespace
+        1 === preg_match('/^\d*$/D', $port) || throw new SyntaxError('Expected port to be a positive integer or 0; received '.$port.'.');
 
         $filteredPort = ltrim($port, '0');
         if ('' === $filteredPort) {
