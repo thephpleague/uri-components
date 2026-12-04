@@ -1039,6 +1039,12 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
     public function removeBasePath(BackedEnum|Stringable|string $path): static
     {
         $basePath = HierarchicalPath::new($path)->withLeadingSlash()->toString();
+        // "/base/" and "/base" designate the same base path
+        $basePath = rtrim($basePath, '/');
+        if ('' === $basePath) {
+            $basePath = '/';
+        }
+
         $currentPath = HierarchicalPath::fromUri($this->uri)->withLeadingSlash()->toString();
         $newPath = substr($currentPath, strlen($basePath));
 

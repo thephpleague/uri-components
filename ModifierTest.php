@@ -738,6 +738,8 @@ final class ModifierTest extends TestCase
             'base path is the empty string' => ['', '/path/to/the/sky.php'],
             'base path is included in the current path' => ['/path/to', '/the/sky.php'],
             'base path is not included in the current path' => ['/route/to', '/path/to/the/sky.php'],
+            'base path with a trailing slash' => ['/path/to/', '/the/sky.php'],
+            'base path with a trailing slash and no leading slash' => ['path/to/', '/the/sky.php'],
         ];
     }
 
