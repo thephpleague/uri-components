@@ -501,7 +501,7 @@ final class ModifierTest extends TestCase
     public function testICanNormalizeIPv4HostToHexadecimal(): void
     {
         $uri = 'http://0300.0250.0000.0001/path/to/the/sky.php';
-        $expected = 'http://0xc0a801/path/to/the/sky.php';
+        $expected = 'http://0xc0a80001/path/to/the/sky.php';
 
         self::assertSame($expected, Modifier::wrap($uri)->hostToHexadecimal()->toString());
     }
