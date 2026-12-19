@@ -58,9 +58,13 @@ use function is_iterable;
 use function is_object;
 use function is_scalar;
 use function iterator_to_array;
+use function preg_match;
+use function preg_replace_callback;
 use function spl_object_id;
 use function str_starts_with;
 use function substr;
+
+use const PREG_UNMATCHED_AS_NULL;
 
 /**
  * @see https://url.spec.whatwg.org/#interface-urlsearchparams
@@ -170,7 +174,20 @@ final class URLSearchParams implements Countable, IteratorAggregate, UriComponen
      */
     private static function usvString(mixed $value): string
     {
-        return (string) StringCoercionMode::Ecmascript->coerce($value);
+        $value = (string) StringCoercionMode::Ecmascript->coerce($value);
+        if (1 === preg_match('//u', $value)) {
+            return $value;
+        }
+
+        // Like the UTF-8 decoder of the Encoding standard, each maximal subpart
+        // of an ill-formed sequence becomes one U+FFFD REPLACEMENT CHARACTER.
+        return (string) preg_replace_callback(
+            '/(?<valid>[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2})'
+            .'|\xE0[\xA0-\xBF]?|[\xE1-\xEC\xEE\xEF][\x80-\xBF]?|\xED[\x80-\x9F]?|\xF0(?:[\x90-\xBF][\x80-\xBF]?)?|[\xF1-\xF3](?:[\x80-\xBF]{1,2})?|\xF4(?:[\x80-\x8F][\x80-\xBF]?)?|[\x80-\xFF]/',
+            static fn (array $matches): string => $matches['valid'] ?? "\u{FFFD}",
+            $value,
+            flags: PREG_UNMATCHED_AS_NULL
+        );
     }
 
     /**

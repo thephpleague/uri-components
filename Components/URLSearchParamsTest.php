@@ -595,6 +595,75 @@ final class URLSearchParamsTest extends TestCase
         self::assertSame($params->toString(), 'a%0Ab=c%0Dd&e%0A%0Df=g%0D%0Ah');
     }
 
+    /**
+     * @see https://github.com/web-platform-tests/wpt/blob/master/url/urlencoded-parser.any.js
+     */
+    #[DataProvider('provideUrlencodedParserPayload')]
+    public function testUrlencodedParser(string $input, array $output): void
+    {
+        self::assertSame($output, [...new URLSearchParams($input)]);
+        self::assertSame($output, [...URLSearchParams::new($input)]);
+    }
+
+    public static function provideUrlencodedParserPayload(): iterable
+    {
+        $json = <<<JSON
+[
+  {"input": "test", "output": [["test", ""]]},
+  {"input": "\uFEFFtest=\uFEFF", "output": [["\uFEFFtest", "\uFEFF"]]},
+  {"input": "%EF%BB%BFtest=%EF%BB%BF", "output": [["\uFEFFtest", "\uFEFF"]]},
+  {"input": "%EF%BF%BF=%EF%BF%BF", "output": [["\uFFFF", "\uFFFF"]]},
+  {"input": "%FE%FF", "output": [["\uFFFD\uFFFD", ""]]},
+  {"input": "%FF%FE", "output": [["\uFFFD\uFFFD", ""]]},
+  {"input": "†&†=x", "output": [["†", ""], ["†", "x"]]},
+  {"input": "%C2", "output": [["\uFFFD", ""]]},
+  {"input": "%C2x", "output": [["\uFFFDx", ""]]},
+  {"input": "_charset_=windows-1252&test=%C2x", "output": [["_charset_", "windows-1252"], ["test", "\uFFFDx"]]},
+  {"input": "", "output": []},
+  {"input": "a", "output": [["a", ""]]},
+  {"input": "a=b", "output": [["a", "b"]]},
+  {"input": "a=", "output": [["a", ""]]},
+  {"input": "=b", "output": [["", "b"]]},
+  {"input": "&", "output": []},
+  {"input": "&a", "output": [["a", ""]]},
+  {"input": "a&", "output": [["a", ""]]},
+  {"input": "a&a", "output": [["a", ""], ["a", ""]]},
+  {"input": "a&b&c", "output": [["a", ""], ["b", ""], ["c", ""]]},
+  {"input": "a=b&c=d", "output": [["a", "b"], ["c", "d"]]},
+  {"input": "a=b&c=d&", "output": [["a", "b"], ["c", "d"]]},
+  {"input": "&&&a=b&&&&c=d&", "output": [["a", "b"], ["c", "d"]]},
+  {"input": "a=a&a=b&a=c", "output": [["a", "a"], ["a", "b"], ["a", "c"]]},
+  {"input": "a==a", "output": [["a", "=a"]]},
+  {"input": "a=a+b+c+d", "output": [["a", "a b c d"]]},
+  {"input": "%=a", "output": [["%", "a"]]},
+  {"input": "%a=a", "output": [["%a", "a"]]},
+  {"input": "%a_=a", "output": [["%a_", "a"]]},
+  {"input": "%61=a", "output": [["a", "a"]]},
+  {"input": "%61+%4d%4D=", "output": [["a MM", ""]]},
+  {"input": "id=0&value=%", "output": [["id", "0"], ["value", "%"]]},
+  {"input": "b=%2sf%2a", "output": [["b", "%2sf*"]]},
+  {"input": "b=%2%2af%2a", "output": [["b", "%2*f*"]]},
+  {"input": "b=%%2a", "output": [["b", "%*"]]}
+]
+JSON;
+        yield from json_decode($json, true);
+    }
+
+    public function testIllFormedUtf8IsReplacedInEveryMethod(): void
+    {
+        $params = new URLSearchParams('%80=1&a=2&%E2%82=3');
+        $params->sort();
+        self::assertSame([['a', '2'], ["\u{FFFD}", '1'], ["\u{FFFD}", '3']], [...$params]);
+
+        $params = URLSearchParams::fromPairs([["a\xF0\x9F", "\xED\xA0\x80"]]);
+        self::assertSame([["a\u{FFFD}", "\u{FFFD}\u{FFFD}\u{FFFD}"]], [...$params]);
+        self::assertTrue($params->has("a\xF0"));
+
+        $params->append("\xC0\xAF", 'b');
+        self::assertSame('b', $params->get("\u{FFFD}\u{FFFD}"));
+        self::assertSame('a%EF%BF%BD=%EF%BF%BD%EF%BF%BD%EF%BF%BD&%EF%BF%BD%EF%BF%BD=b', $params->toString());
+    }
+
     #[DataProvider('provideSortingPayload')]
     public function testSorting(string $input, array $output): void
     {
