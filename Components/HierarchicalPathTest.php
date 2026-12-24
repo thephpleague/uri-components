@@ -813,6 +813,23 @@ final class HierarchicalPathTest extends TestCase
         self::assertSame('/ulb', $domain->slice(-3, 1)->value());
     }
 
+    #[DataProvider('sliceWithTrailingSlashProvider')]
+    public function testSliceKeepsASingleTrailingSlash(string $path, int $offset, ?int $length, string $expected): void
+    {
+        self::assertSame($expected, HierarchicalPath::new($path)->slice($offset, $length)->value());
+    }
+
+    public static function sliceWithTrailingSlashProvider(): iterable
+    {
+        yield 'all the segments' => ['/path/to/', 0, null, '/path/to/'];
+        yield 'without the first segment' => ['/path/to/', 1, null, '/to/'];
+        yield 'negative offset' => ['/path/to/', -2, null, '/to/'];
+        yield 'relative path' => ['path/to/', 1, null, 'to/'];
+        yield 'length up to the last segment' => ['/path/to/', 1, 2, '/to/'];
+        yield 'length before the last segment' => ['/path/to/', 0, 1, '/path/'];
+        yield 'only the last segment' => ['/path/to/', -1, null, '/'];
+    }
+
     public function testSliceThrowsOnOverFlow(): void
     {
         $this->expectException(OffsetOutOfBounds::class);

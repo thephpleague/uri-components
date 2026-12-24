@@ -37,6 +37,7 @@ use ValueError;
 
 use function array_count_values;
 use function array_filter;
+use function array_key_exists;
 use function array_keys;
 use function array_pop;
 use function array_unshift;
@@ -499,7 +500,8 @@ final class HierarchicalPath extends Component implements SegmentedPathInterface
         }
 
         $segments = array_slice($this->segments, $offset, $length, true);
-        if ($this->hasTrailingSlash()) {
+        // the trailing slash is the last segment, it must only be added if the slice left it out
+        if ($this->hasTrailingSlash() && !array_key_exists($nbSegments - 1, $segments)) {
             $segments[] = '';
         }
 
