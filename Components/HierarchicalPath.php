@@ -24,7 +24,6 @@ use League\Uri\Contracts\PathInterface;
 use League\Uri\Contracts\SegmentedPathInterface;
 use League\Uri\Contracts\UriException;
 use League\Uri\Contracts\UriInterface;
-use League\Uri\Encoder;
 use League\Uri\Exceptions\OffsetOutOfBounds;
 use League\Uri\Exceptions\SyntaxError;
 use League\Uri\TypeConverter;
@@ -438,7 +437,7 @@ final class HierarchicalPath extends Component implements SegmentedPathInterface
             $segment = new self($segment);
         }
 
-        $segment = Encoder::decodeAll($segment);
+        $segment = $segment->decoded();
         if ($segment === ($this->segments[$key] ?? null)) {
             return $this;
         }

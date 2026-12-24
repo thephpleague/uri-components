@@ -289,6 +289,11 @@ final class HierarchicalPathTest extends TestCase
             ['/path/to/paradise', 'path', -3, '/path/to/paradise'],
             ['/foo', 'bar', -1, '/bar'],
             ['foo', 'bar', -1, 'bar'],
+            ['/path/to/paradise', 'foo/bar', 1, '/path/foo/bar/paradise'],
+            ['/path/to/paradise', 'foo%2Fbar', 1, '/path/foo%2Fbar/paradise'],
+            ['/path/to/paradise', 'foo%2Fbar', -1, '/path/to/foo%2Fbar'],
+            ['/path/to/paradise', 'foo%2520bar', 1, '/path/foo%2520bar/paradise'],
+            ['/path/foo%2Fbar/paradise', 'foo%2Fbar', 1, '/path/foo%2Fbar/paradise'],
         ];
     }
 
@@ -492,6 +497,7 @@ final class HierarchicalPathTest extends TestCase
     {
         return [
             'no typecode' => ['/foo/bar.csv', 'txt', '/foo/bar.txt'],
+            'encoded slash' => ['/foo/bar%2Fbaz.csv', 'txt', '/foo/bar%2Fbaz.txt'],
             'with typecode' => ['/foo/bar.csv;type=a', 'txt', '/foo/bar.txt;type=a'],
             'remove extension with no typecode' => ['/foo/bar.csv', '', '/foo/bar'],
             'remove extension with typecode' => ['/foo/bar.csv;type=a', '', '/foo/bar;type=a'],

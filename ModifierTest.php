@@ -700,6 +700,7 @@ final class ModifierTest extends TestCase
         return [
             ['toto', 2, '/path/to/the/sky.php/toto', '/toto/path/to/the/sky.php', '/path/to/toto/sky.php'],
             ['le blanc', 2, '/path/to/the/sky.php/le%20blanc', '/le%20blanc/path/to/the/sky.php', '/path/to/le%20blanc/sky.php'],
+            ['le%2Fblanc', 2, '/path/to/the/sky.php/le%2Fblanc', '/le%2Fblanc/path/to/the/sky.php', '/path/to/le%2Fblanc/sky.php'],
         ];
     }
 
