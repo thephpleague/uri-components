@@ -12,6 +12,7 @@
 namespace League\Uri\Components;
 
 use ArrayIterator;
+use BackedEnum;
 use League\Uri\Contracts\UriException;
 use League\Uri\Contracts\UriInterface;
 use League\Uri\Exceptions\OffsetOutOfBounds;
@@ -24,7 +25,9 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface as Psr7UriInterface;
+use Stringable;
 
+use function count;
 use function str_repeat;
 
 #[CoversClass(Domain::class)]
@@ -273,6 +276,28 @@ final class DomainTest extends TestCase
         $host = Domain::new('master.example.com');
         self::assertSame([2], $host->keys('master'));
         self::assertSame([0, 1, 2], $host->keys());
+    }
+
+    #[DataProvider('labelLookupProvider')]
+    public function testLabelLookupNormalizesTheLabel(BackedEnum|Stringable|string $label, array $expected): void
+    {
+        $domain = Domain::new('bébé.WWW.bébé.example.com.');
+
+        self::assertSame($expected, $domain->keys($label));
+        self::assertSame($expected[0] ?? null, $domain->indexOf($label));
+        self::assertSame($expected[count($expected) - 1] ?? null, $domain->lastIndexOf($label));
+        self::assertSame([] !== $expected, $domain->contains($label));
+    }
+
+    public static function labelLookupProvider(): iterable
+    {
+        yield 'unicode label' => ['bébé', [3, 5]];
+        yield 'ascii form of a unicode label' => ['xn--bb-bjab', [3, 5]];
+        yield 'uppercase label' => ['WWW', [4]];
+        yield 'stringable label' => [Host::new('example'), [2]];
+        yield 'root label' => ['', [0]];
+        yield 'unknown label' => ['été', []];
+        yield 'invalid label' => ['a b', []];
     }
 
     public function testLabels(): void

@@ -221,14 +221,14 @@ final class Domain extends Component implements DomainHostInterface
 
     public function keys(BackedEnum|Stringable|string|null $label = null): array
     {
-        if ($label instanceof BackedEnum) {
-            $label = (string) $label->value;
+        if (null === $label) {
+            return array_keys($this->labels);
         }
 
-        return match (null) {
-            $label => array_keys($this->labels),
-            default => array_keys($this->labels, $label, true),
-        };
+        // the labels are stored in their normalized ASCII form
+        $label = Host::tryNew($label)?->value();
+
+        return null === $label ? [] : array_keys($this->labels, $label, true);
     }
 
     public function isAbsolute(): bool
