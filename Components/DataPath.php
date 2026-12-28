@@ -29,6 +29,7 @@ use Throwable;
 use Uri\Rfc3986\Uri as Rfc3986Uri;
 use Uri\WhatWg\Url as WhatWgUrl;
 
+use function array_filter;
 use function base64_decode;
 use function base64_encode;
 use function count;
@@ -42,7 +43,9 @@ use function rawurlencode;
 use function sprintf;
 use function str_replace;
 use function strlen;
+use function strspn;
 use function strtolower;
+use function substr;
 
 use const FILEINFO_MIME;
 
@@ -285,7 +288,14 @@ final class DataPath extends Component implements DataPathInterface
 
     public function normalize(): self
     {
-        return new self($this->path->normalize()->value());
+        /** @var string $result */
+        $result = preg_replace_callback(
+            '/;base64,/i',
+            static fn (array $matches): string => strtolower($matches[0]),
+            $this->path->normalize()->value()
+        );
+
+        return new self($result);
     }
 
     /**

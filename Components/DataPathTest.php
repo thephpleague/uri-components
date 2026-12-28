@@ -365,4 +365,15 @@ final class DataPathTest extends TestCase
         self::assertSame($encodedPath, $path->value());
         self::assertSame($decodedPath, $path->decoded());
     }
+
+    public function testNormalize(): void
+    {
+        $raw = 'text/plain;baSE64,SGVsbG8sIFdvcmxkIQ==';
+        $normalized = 'text/plain;base64,SGVsbG8sIFdvcmxkIQ==';
+        $dataPath = DataPath::new($raw);
+
+        self::assertSame($raw, $dataPath->value());
+        self::assertNotSame($raw, $dataPath->normalize()->value());
+        self::assertSame($normalized, $dataPath->normalize()->normalize()->value());
+    }
 }
