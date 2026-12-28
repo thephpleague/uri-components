@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface as Psr7UriInterface;
 
+use function base64_decode;
 use function base64_encode;
 use function dirname;
 use function file_get_contents;
@@ -144,6 +145,26 @@ final class DataPathTest extends TestCase
         $newUri = $uri->withParameters('charset=us-ascii');
 
         self::assertSame($newUri, $uri);
+    }
+
+    public function testBase64ParameterIsCaseInsensitive(): void
+    {
+        foreach (['BASE64', 'Base64', 'bAsE64'] as $parameter) {
+            $uri = DataPath::new('text/plain;'.$parameter.',SGVsbG8=');
+
+            self::assertTrue($uri->isBinaryData());
+            self::assertSame('Hello', base64_decode($uri->getData(), true));
+        }
+    }
+
+    public function testGetMediaTypeWithoutParameters(): void
+    {
+        self::assertSame('text/plain', DataPath::new('text/plain;base64,SGVsbG8=')->getMediaType());
+        self::assertSame('text/plain', DataPath::new(';base64,SGVsbG8=')->getMediaType());
+        self::assertSame(
+            'text/plain;charset=utf-8',
+            DataPath::new('text/plain;charset=utf-8;base64,SGVsbG8=')->getMediaType()
+        );
     }
 
     public function testWithParametersOnBinaryData(): void

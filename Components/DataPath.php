@@ -132,7 +132,7 @@ final class DataPath extends Component implements DataPathInterface
         }
 
         $isBinaryData = false;
-        if (1 === preg_match(',(;|^)'.self::BINARY_PARAMETER.'$,', $parameters, $matches)) {
+        if (1 === preg_match(',(;|^)'.self::BINARY_PARAMETER.'$,i', $parameters, $matches)) {
             $parameters = substr($parameters, 0, - strlen($matches[0]));
             $isBinaryData = true;
         }
@@ -263,7 +263,9 @@ final class DataPath extends Component implements DataPathInterface
 
     public function getMediaType(): string
     {
-        return $this->getMimeType().';'.$this->getParameters();
+        $parameters = $this->getParameters();
+
+        return '' === $parameters ? $this->getMimeType() : $this->getMimeType().';'.$parameters;
     }
 
     public function isAbsolute(): bool
