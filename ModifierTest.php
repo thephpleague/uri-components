@@ -237,6 +237,21 @@ final class ModifierTest extends TestCase
         ];
     }
 
+    public function testRemovingTheLastQueryPairRemovesTheQuery(): void
+    {
+        $uri = 'https://example.com/path?utm_source=news#section';
+        $expected = 'https://example.com/path#section';
+
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Url($uri)] as $input) {
+            $modifier = Modifier::wrap($input);
+
+            self::assertSame($expected, $modifier->removeQueryPairsByKey('utm_source')->toString());
+            self::assertSame($expected, $modifier->removeQueryPairsByValue('news')->toString());
+            self::assertSame($expected, $modifier->removeQueryPairsByKeyValue('utm_source', 'news')->toString());
+            self::assertSame($expected, $modifier->removeQueryParameters('utm_source')->toString());
+        }
+    }
+
     #[DataProvider('removeQueryParameterIndicesProvider')]
     public function testWithoutQueryParameterIndices(string $uri, string $expected): void
     {

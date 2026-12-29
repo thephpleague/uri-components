@@ -562,7 +562,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
         $query = Query::fromUri($this->uri);
         $newQuery = $query->withoutPairByKey(...$keys);
 
-        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery);
+        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery->value());
     }
 
     /**
@@ -573,7 +573,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
         $query = Query::fromUri($this->uri);
         $newQuery = $query->withoutPairByValue($values, $coercionMode);
 
-        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery);
+        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery->value());
     }
 
     /**
@@ -584,7 +584,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
         $query = Query::fromUri($this->uri);
         $newQuery = $query->withoutPairByKeyValue($key, $value, $coercionMode);
 
-        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery);
+        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery->value());
     }
 
     /**
@@ -595,7 +595,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
         $query = Query::fromUri($this->uri);
         $newQuery = $query->withoutParameters(...$keys);
 
-        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery);
+        return $newQuery->value() === $query->value() ? $this : $this->withQuery($newQuery->value());
     }
 
     /**
