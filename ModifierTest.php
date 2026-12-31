@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface as Psr7UriInterface;
 use Stringable;
+use Uri\Rfc3986\Uri as Rfc3986Uri;
 use Uri\WhatWg\Url;
 
 use const PHP_QUERY_RFC3986;
@@ -1288,6 +1289,15 @@ final class ModifierTest extends TestCase
         );
     }
 
+    public function testRedactUserInfoWithoutUserInfo(): void
+    {
+        $uri = 'https://example.com/path';
+
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Url($uri)] as $input) {
+            self::assertSame($uri, Modifier::wrap($input)->redactUserInfo()->toString());
+        }
+    }
+
     public function testRedactQueryPairs(): void
     {
         $uri = Modifier::wrap('https://example.com/page?token=abc&mode=edit&user=bob');
@@ -1339,6 +1349,43 @@ final class ModifierTest extends TestCase
             'https://example.com/api/users/*****/orders/*****/details',
             $redacted->toString()
         );
+    }
+
+    #[DataProvider('providesPathsToRedact')]
+    public function testRedactSegmentsKeepsTheRestOfThePath(string $uri, string $expected): void
+    {
+        foreach ([Uri::new($uri), Http::new($uri), Utils::uriFor($uri), new Rfc3986Uri($uri)] as $input) {
+            $modifier = Modifier::wrap($input);
+
+            self::assertSame($expected, $modifier->redactPathSegments('john')->toString());
+            self::assertSame($expected, $modifier->redactPathNextSegments('users')->toString());
+            self::assertSame($expected, $modifier->redactPathSegmentsByOffset(-2)->toString());
+        }
+    }
+
+    public function testRedactSegmentsKeepsALeadingEmptySegment(): void
+    {
+        foreach ([Uri::new('https://example.com//users/john'), new Rfc3986Uri('https://example.com//users/john')] as $input) {
+            self::assertSame('https://example.com//users/*****', Modifier::wrap($input)->redactPathSegments('john')->toString());
+        }
+    }
+
+    public static function providesPathsToRedact(): iterable
+    {
+        yield 'absolute path with a host' => [
+            'uri' => 'https://example.com/users/john/orders',
+            'expected' => 'https://example.com/users/*****/orders',
+        ];
+
+        yield 'absolute path without a host' => [
+            'uri' => '/users/john/orders',
+            'expected' => '/users/*****/orders',
+        ];
+
+        yield 'relative path' => [
+            'uri' => 'users/john/orders',
+            'expected' => 'users/*****/orders',
+        ];
     }
 
     public function testRedactionProducesNewInstance(): void

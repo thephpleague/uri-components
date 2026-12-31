@@ -297,7 +297,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             return $this;
         }
 
-        if (null === $this->uri->getUserInfo()) {
+        if (in_array($this->uri->getUserInfo(), [null, ''], true)) {
             return $this;
         }
 
@@ -1182,7 +1182,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
     }
 
     /**
@@ -1211,7 +1211,7 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
     }
 
     /**
@@ -1244,7 +1244,17 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
             }
         }
 
-        return !$hasChanged ? $this : $this->withPath(implode('/', $path));
+        return !$hasChanged ? $this : $this->withRedactedSegments($path);
+    }
+
+    /**
+     * @param array<int, string> $segments
+     */
+    private function withRedactedSegments(array $segments): static
+    {
+        $leadingSlash = str_starts_with($this->uri->getPath(), '/') ? '/' : '';
+
+        return $this->withPath($leadingSlash.implode('/', $segments));
     }
 
     /**

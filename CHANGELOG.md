@@ -2,6 +2,24 @@
 
 All Notable changes to `League\Uri\Components` will be documented in this file
 
+## [Next](https://github.com/thephpleague/uri-components/compare/7.10.1...master) - TBD
+
+### Added
+
+- None
+
+### Fixed
+
+- `Modifier::redactUserInfo()` no longer adds a user info to a PSR-7 URI without one, and the methods that redact path segments keep the leading slash of the path
+
+### Deprecated
+
+- None
+
+### Removed
+
+- None
+
 ## [7.10.1](https://github.com/thephpleague/uri-components/compare/7.10.0...7.10.1) - 2026-11-28
 
 ### Added
