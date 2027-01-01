@@ -1085,6 +1085,19 @@ final class QueryTest extends TestCase
         self::assertSame('a=1&b=2&a%5B0%5D=1&a%5B1%5D=2&a%5B2%5D=3', $query->toString());
     }
 
+    public function test_it_only_replaces_the_list_with_the_exact_same_name(): void
+    {
+        self::assertSame(
+            'barfoo%5B%5D=1&foo%5B0%5D=x&foo%5B1%5D=y',
+            Query::new('barfoo[]=1&foo[]=2')->withList('foo', ['x', 'y'])->toString()
+        );
+
+        self::assertSame(
+            'barfoo%5B%5D=1&foo%5B0%5D=x',
+            Query::new('barfoo[]=1')->withList('foo', ['x'])->toString()
+        );
+    }
+  
     public function test_it_keeps_numeric_parameter_names_when_merging(): void
     {
         self::assertSame('1703988=&v=3', Query::new('1703988&v=2')->mergeParameters(['v' => 3])->toString());

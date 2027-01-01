@@ -924,7 +924,7 @@ final class Query extends Component implements QueryInterface
             ),
             Converter::fromRFC3986($this->separator),
         );
-        $regexp = ','.preg_quote($name, ',').'(\[.*\].*),';
+        $regexp = ',^'.preg_quote($name, ',').'(\[.*\].*),';
         $isRemoved = false;
 
         $pairs = array_reduce($this->pairs, function (array $pairs, array $pair) use ($data, $regexp, &$isRemoved): array {
