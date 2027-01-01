@@ -11,6 +11,7 @@ All Notable changes to `League\Uri\Components` will be documented in this file
 ### Fixed
 
 - `Modifier::redactUserInfo()` no longer adds a user info to a PSR-7 URI without one, and the methods that redact path segments keep the leading slash of the path
+- `Query::mergeParameters()` and `Modifier::mergeQueryParameters()` no longer renumber the parameters with a numeric name
 
 ### Deprecated
 

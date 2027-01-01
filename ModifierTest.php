@@ -90,6 +90,14 @@ final class ModifierTest extends TestCase
         self::assertSame($expected, $this->modifier->mergeQueryParameters($parameters)->unwrap()->getQuery());
     }
 
+    public function testMergeQueryParametersKeepsNumericNames(): void
+    {
+        self::assertSame(
+            'https://example.com/style.css?1703988=&v=3',
+            Modifier::wrap('https://example.com/style.css?1703988&v=2')->mergeQueryParameters(['v' => 3])->toString()
+        );
+    }
+
     public static function validMergeQueryParametersProvider(): array
     {
         return [

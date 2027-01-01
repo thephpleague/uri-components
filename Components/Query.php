@@ -989,7 +989,7 @@ final class Query extends Component implements QueryInterface
         }
 
         return in_array($data, [$this->parameters, []], true) ? $this : new self(
-            QueryString::compose(data: array_merge($this->parameters, $data), separator: $this->separator, composeMode: $composeMode),
+            QueryString::compose(data: array_replace($this->parameters, $data), separator: $this->separator, composeMode: $composeMode),
             Converter::fromRFC1738($this->separator)
         );
     }
