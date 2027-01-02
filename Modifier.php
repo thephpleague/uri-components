@@ -689,6 +689,10 @@ class Modifier implements Stringable, JsonSerializable, UriAccess, Conditionable
     public function hostToAscii(): static
     {
         $currentHost = $this->uri instanceof WhatWgUrl ? $this->uri->getAsciiHost() : $this->uri->getHost();
+        if (HostRecord::isIp($currentHost)) {
+            return $this;
+        }
+
         $host = IdnaConverter::toAsciiOrFail((string) $currentHost);
 
         return match (true) {

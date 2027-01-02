@@ -429,6 +429,23 @@ final class ModifierTest extends TestCase
         );
     }
 
+    #[DataProvider('ipHostProvider')]
+    public function testHostToAsciiKeepsIpHost(string $uri): void
+    {
+        self::assertSame($uri, Modifier::wrap(Uri::new($uri))->hostToAscii()->toString());
+        self::assertSame($uri, Modifier::wrap(Http::new($uri))->hostToAscii()->toString());
+    }
+
+    public static function ipHostProvider(): array
+    {
+        return [
+            'ipv4' => ['http://127.0.0.1/path'],
+            'ipv6' => ['http://[::1]/path'],
+            'ipv6 with a zone identifier' => ['http://[fe80::1%25eth0]/path'],
+            'ipvfuture' => ['http://[v1.a:b]/path'],
+        ];
+    }
+
     public function testWithoutZoneIdentifierProcess(): void
     {
         $uri = Http::new('http://[fe80::1234%25eth0-1]/path/to/the/sky.php');
